@@ -72,7 +72,8 @@ Proves the riskiest part. No email, backend or final design.
 - [x] Trap field, optional Turnstile and email test command.
 - [x] Setup guides: Gmail, own domain, TURN. See [docs/guide.md](docs/guide.md).
 - [x] First security review. A second person should repeat it before release.
-- [ ] Choose the final name and licence, then publish to npm.
+- [x] Choose the licence: MIT.
+- [ ] Choose the final name, then publish to npm.
 
 **Done when:** someone else can install it and make a call without help.
 

@@ -36,3 +36,7 @@ pnpm --filter example-nextjs exec playwright install chromium-headless-shell fir
 pnpm test:e2e
 PUBLIC_RELAYS=1 pnpm test:e2e   # uses the real public relays
 ```
+
+## Licence
+
+[MIT](LICENSE)
