@@ -1,6 +1,6 @@
-import { chromium, expect, test, type Page } from "@playwright/test";
+import { chromium, expect, type Page } from "@playwright/test";
 import {
-  admit, button, connect, cutNetwork, expectPlaying, hostCall, knock, loudness, open, tile, videoSize,
+  admit, button, connect, cutNetwork, expectPlaying, hostCall, knock, loudness, open, test, tile, videoSize,
 } from "./helpers";
 
 test("two people see and hear each other", async ({ browser }) => {
@@ -125,6 +125,21 @@ test("a camera in use elsewhere is explained, and the call still has sound", asy
   await expect(visitor.locator(".bc-problem")).toHaveText(/in use by another app/);
   await admit(host, "Riya");
   await expect.poll(() => loudness(tile(host, "Riya")), { timeout: 45_000 }).toBeGreaterThan(0.01);
+});
+
+test("someone without a microphone can still be seen", async ({ browser }) => {
+  const { host, visitor, joinLink } = await hostCall(browser);
+  await visitor.addInitScript(() => {
+    const original = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+    navigator.mediaDevices.getUserMedia = (constraints) =>
+      constraints?.audio
+        ? Promise.reject(new DOMException("none", "NotFoundError"))
+        : original(constraints);
+  });
+  await knock(visitor, joinLink, "Riya");
+  await expect(visitor.locator(".bc-problem")).toHaveText(/No microphone was found/);
+  await admit(host, "Riya");
+  await expect(tile(host, "Riya").locator("video")).toBeVisible({ timeout: 45_000 });
 });
 
 test("a VPN that blocks direct calls is explained", async ({ browser }) => {

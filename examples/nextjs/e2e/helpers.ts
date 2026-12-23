@@ -1,4 +1,4 @@
-import { expect, type Browser, type Locator, type Page } from "@playwright/test";
+import { expect, test as base, type Browser, type BrowserContext, type Locator, type Page } from "@playwright/test";
 import { MAILBOX } from "../playwright.config";
 
 export type Mail = { to: string; subject: string; text: string };
@@ -7,8 +7,23 @@ export const mails = async (): Promise<Mail[]> => (await fetch(`http://localhost
 export const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 export const tile = (page: Page, name: string) => page.locator(`[data-person="${name}"]`);
 
+const contexts: BrowserContext[] = [];
+
+/** Closes every page after each test. Leftover calls would slow the next ones. */
+export const test = base.extend<{ cleanUp: void }>({
+  cleanUp: [
+    async ({}, use) => {
+      await use();
+      await Promise.all(contexts.splice(0).map((context) => context.close()));
+    },
+    { auto: true },
+  ],
+});
+
 export async function open(browser: Browser, url: string): Promise<Page> {
-  const page = await (await browser.newContext()).newPage();
+  const context = await browser.newContext();
+  contexts.push(context);
+  const page = await context.newPage();
   // Remembers every connection, so a test can cut them like a lost network.
   await page.addInitScript(() => {
     const all: RTCPeerConnection[] = ((window as any).connections = []);

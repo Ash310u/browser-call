@@ -77,7 +77,9 @@ export const defaultText = {
   removed: "The host removed you from the call",
 
   // Problems in the call
-  "no-mic": "No microphone. Allow access in your browser, then reload this page.",
+  "mic-blocked": "Your browser is blocking the microphone. Allow it for this page, then reload.",
+  "mic-missing": "No microphone was found, so others can't hear you.",
+  "mic-failed": "Could not open the microphone. Close other apps that use it, then reload this page.",
   "not-secure": "Browsers only allow the microphone and camera on HTTPS pages.",
   "camera-busy": "Your camera is probably in use by another app or browser. Close it there, then turn your camera on here.",
   "camera-blocked": "Your browser is blocking the camera. Allow it for this page, then turn your camera on.",
