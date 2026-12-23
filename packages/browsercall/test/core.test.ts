@@ -1,21 +1,42 @@
 import { describe, expect, it } from "vitest";
-import { scaleFor } from "../src/core/quality";
-import { createRoomLink, parseRoomLink } from "../src/core/room-link";
+import { cameraPlaces } from "../src/core/places";
+import { cameraQuality, HEALTHY, nextHealth, scaleFor } from "../src/core/quality";
 import { compare, type Reading } from "../src/core/stats";
 
 const reading = (...entries: Record<string, unknown>[]): Reading =>
   new Map(entries.map((entry) => [entry.id as string, entry]));
 
-describe("room links", () => {
-  it("round-trips and is different every time", () => {
-    const link = createRoomLink("https://example.com/call");
-    const key = parseRoomLink(new URL(link).hash);
-    expect(link).toBe(`https://example.com/call#${key!.room}.${key!.password}`);
-    expect(createRoomLink("https://example.com/call")).not.toBe(link);
+describe("camera places", () => {
+  it("shrink as the room grows, and follow the site's own limit", () => {
+    expect([2, 6, 7, 8, 9, 10, 11, 40].map((people) => cameraPlaces(people, 5))).toEqual([5, 5, 4, 4, 3, 3, 2, 2]);
+    expect(cameraPlaces(9, 8)).toBe(8);
+    expect(cameraPlaces(30, 1)).toBe(1);
+  });
+});
+
+describe("camera quality", () => {
+  it("drops as people join or someone shares a screen", () => {
+    expect([1, 2, 3, 4, 5, 6].map((count) => cameraQuality(count, false, 0))).toEqual(
+      ["high", "high", "medium", "low", "low", "minimal"]);
+    expect(cameraQuality(1, true, 0)).toBe("minimal");
   });
 
-  it("rejects incomplete links", () => {
-    for (const hash of ["", "#", "#room", "#room.short"]) expect(parseRoomLink(hash)).toBeNull();
+  it("drops further on a weak connection, and pauses at worst", () => {
+    expect(cameraQuality(1, false, 1)).toBe("medium");
+    expect(cameraQuality(6, false, 3)).toBe("paused");
+  });
+
+  it("reacts to repeated loss, not one bad moment, and recovers slowly", () => {
+    const stats = compare(null, reading());
+    const bad = { ...stats, sendLossPercent: 30 };
+    const good = { ...stats, sendLossPercent: 0 };
+    const after = (start: typeof HEALTHY, ...list: (typeof stats)[]) => list.reduce(nextHealth, start);
+    expect(after(HEALTHY, bad, bad, good, bad, bad).penalty).toBe(0);
+    const weak = after(HEALTHY, bad, bad, bad);
+    expect(weak.penalty).toBe(1);
+    expect(after(weak, ...Array(9).fill(good)).penalty).toBe(1);
+    expect(after(weak, ...Array(10).fill(good)).penalty).toBe(0);
+    expect(after(HEALTHY, ...Array(60).fill(bad)).penalty).toBe(4);
   });
 });
 
@@ -56,6 +77,12 @@ describe("connection stats", () => {
     expect(compare(reading(audio(100, 50)), reading(audio(190, 60))).audioLossPercent).toBe(10);
     expect(compare(reading(audio(100, 5)), reading(audio(200, 4))).audioLossPercent).toBe(0);
     expect(compare(null, reading(audio(100, 5))).audioLossPercent).toBeNull();
+  });
+
+  it("reports loss on what we send, ignoring old reports", () => {
+    const remote = (timestamp: number) => ({ id: "r", type: "remote-inbound-rtp", timestamp, fractionLost: 0.25 });
+    expect(compare(reading(remote(1)), reading(remote(2))).sendLossPercent).toBe(25);
+    expect(compare(reading(remote(2)), reading(remote(2))).sendLossPercent).toBeNull();
   });
 
   it("detects a relayed call from either side", () => {

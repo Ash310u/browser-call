@@ -3,7 +3,10 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "sideEffects": false,
+  "sideEffects": [
+    "*.css",
+    "./dist/browser-stub.js"
+  ],
   "files": [
     "dist"
   ],
@@ -11,7 +14,17 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
-    }
+    },
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "default": "./dist/react.js"
+    },
+    "./server": {
+      "types": "./dist/server.d.ts",
+      "browser": "./dist/browser-stub.js",
+      "default": "./dist/server.js"
+    },
+    "./styles.css": "./dist/styles.css"
   },
   "scripts": {
     "build": "tsdown",
@@ -26,8 +39,20 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "react": "^19.3.1",
     "tsdown": "^0.23.11",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2"
+  },
+  "bin": {
+    "browsercall": "./dist/cli.js"
+  },
+  "description": "Video calls for any small site, direct between browsers. No media server, database or login.",
+  "engines": {
+    "node": ">=22"
+  },
+  "peerDependencies": {
+    "react": ">=18"
   }
 }

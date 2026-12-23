@@ -1,3 +1,6 @@
+export type MediaProblem = "no-mic" | "not-secure" | CameraProblem;
+export type CameraProblem = "camera-busy" | "camera-blocked" | "camera-missing" | "camera-failed";
+
 const AUDIO: MediaTrackConstraints = {
   echoCancellation: true,
   noiseSuppression: true,
@@ -15,21 +18,19 @@ export type LocalMedia = {
   mic: MediaStream | null;
   camera: MediaStream | null;
   /** Why the microphone or camera is missing, or null if both opened. */
-  problem: string | null;
+  problem: MediaProblem | null;
 };
 
-const MIC_PROBLEM = "No microphone. Allow access in your browser, then reload this page.";
-
-export function cameraProblem(error: unknown): string {
+export function cameraProblem(error: unknown): CameraProblem {
   switch (error instanceof Error ? error.name : "") {
     case "NotReadableError":
-      return "Your camera is probably in use by another app or browser. Close it there, then turn your camera on here.";
+      return "camera-busy";
     case "NotAllowedError":
-      return "Your browser is blocking the camera. Allow it for this page, then turn your camera on.";
+      return "camera-blocked";
     case "NotFoundError":
-      return "No camera was found on this device.";
+      return "camera-missing";
     default:
-      return "Could not open the camera.";
+      return "camera-failed";
   }
 }
 
@@ -41,14 +42,8 @@ export function cameraProblem(error: unknown): string {
  */
 export async function openMedia(): Promise<LocalMedia> {
   const devices = navigator.mediaDevices;
-  if (!devices) {
-    return {
-      mic: null,
-      camera: null,
-      problem: "Browsers only allow the microphone and camera on HTTPS pages.",
-    };
-  }
-  let problem: string | null = null;
+  if (!devices) return { mic: null, camera: null, problem: "not-secure" };
+  let problem: MediaProblem | null = null;
 
   const stream = await devices
     .getUserMedia({ audio: AUDIO, video: VIDEO })
@@ -57,7 +52,7 @@ export async function openMedia(): Promise<LocalMedia> {
       return devices.getUserMedia({ audio: AUDIO });
     })
     .catch(() => {
-      problem = MIC_PROBLEM;
+      problem = "no-mic";
       return null;
     });
 
@@ -74,6 +69,18 @@ export function openCamera(): Promise<MediaStream> {
   return navigator.mediaDevices.getUserMedia({ video: VIDEO });
 }
 
-export function stop(stream: MediaStream | null): void {
+export async function openScreen(): Promise<MediaStream> {
+  const stream = await navigator.mediaDevices.getDisplayMedia({
+    video: { frameRate: { max: 15 }, height: { max: 1080 } },
+  });
+  // Keeps text sharp instead of keeping movement smooth.
+  for (const track of stream.getVideoTracks()) track.contentHint = "detail";
+  return stream;
+}
+
+export const canShareScreen = () =>
+  typeof navigator !== "undefined" && !!navigator.mediaDevices?.getDisplayMedia;
+
+export function stop(stream: MediaStream | null | undefined): void {
   stream?.getTracks().forEach((track) => track.stop());
 }

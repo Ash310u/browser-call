@@ -12,6 +12,10 @@ export type ConnectionStats = {
   receiving: VideoStats | null;
   /** Share of audio packets lost since the previous reading, 0 to 100. */
   audioLossPercent: number | null;
+  /** Share of what we send that the other side reports lost, 0 to 100. */
+  sendLossPercent: number | null;
+  /** The browser's estimate of how much we can send. Not known in Firefox. */
+  availableKbps: number | null;
 };
 
 // getStats() entries vary by type and browser, so fields are read loosely.
@@ -38,6 +42,11 @@ export function compare(previous: Reading | null, current: Reading): ConnectionS
     sending: video(entries, "outbound-rtp", "bytesSent", previous),
     receiving: video(entries, "inbound-rtp", "bytesReceived", previous),
     audioLossPercent: audioLoss(entries, previous),
+    sendLossPercent: sendLoss(entries, previous),
+    availableKbps:
+      typeof pair?.availableOutgoingBitrate === "number"
+        ? Math.round(pair.availableOutgoingBitrate / 1000)
+        : null,
   };
 }
 
@@ -97,4 +106,17 @@ function audioLoss(entries: Entry[], previous: Reading | null): number | null {
     return Math.round((lost / (lost + received)) * 1000) / 10;
   }
   return null;
+}
+
+function sendLoss(entries: Entry[], previous: Reading | null): number | null {
+  const losses = entries
+    .filter(
+      (entry) =>
+        entry.type === "remote-inbound-rtp" &&
+        typeof entry.fractionLost === "number" &&
+        // A paused video keeps its last report forever, so old ones are skipped.
+        entry.timestamp > (previous?.get(entry.id)?.timestamp ?? Infinity),
+    )
+    .map((entry) => entry.fractionLost * 100);
+  return losses.length ? Math.round(Math.max(...losses) * 10) / 10 : null;
 }
