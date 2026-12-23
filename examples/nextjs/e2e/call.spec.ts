@@ -1,4 +1,4 @@
-import { expect, test, type Browser, type Page } from "@playwright/test";
+import { chromium, expect, test, type Browser, type Page } from "@playwright/test";
 
 async function open(browser: Browser, url: string): Promise<Page> {
   const page = await (await browser.newContext()).newPage();
@@ -102,4 +102,43 @@ test("an incomplete link is explained", async ({ page }) => {
   await page.goto("/call#broken");
   await page.getByRole("button", { name: "Join call" }).click();
   await expect(page.getByRole("heading")).toHaveText("This link is incomplete");
+});
+
+test("a camera in use elsewhere is explained, and the call still has sound", async ({ browser }) => {
+  const host = await open(browser, "/");
+  await host.getByRole("button", { name: "Start a call" }).click();
+  await host.getByRole("button", { name: "Join call" }).click();
+  const guest = await open(browser, host.url());
+  await guest.evaluate(() => {
+    const original = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+    navigator.mediaDevices.getUserMedia = (constraints) =>
+      constraints?.video
+        ? Promise.reject(new DOMException("busy", "NotReadableError"))
+        : original(constraints);
+  });
+  await guest.getByRole("button", { name: "Join call" }).click();
+  await expect(guest.getByRole("status")).toHaveText("Connected", { timeout: 45_000 });
+  await expect(guest.locator(".problem")).toHaveText(/in use by another app/);
+  await expect.poll(() => loudness(host)).toBeGreaterThan(0.01);
+});
+
+test("a VPN that blocks direct calls is explained", async ({ browser, baseURL }) => {
+  // The setting VPN extensions use to stop WebRTC going around the VPN.
+  const vpnBrowser = await chromium.launch({
+    args: [
+      "--use-fake-device-for-media-stream",
+      "--use-fake-ui-for-media-stream",
+      "--force-webrtc-ip-handling-policy=disable_non_proxied_udp",
+    ],
+  });
+  const host = await open(browser, "/");
+  await host.getByRole("button", { name: "Start a call" }).click();
+  await host.getByRole("button", { name: "Join call" }).click();
+  await expect(host.getByRole("status")).toHaveText(/Waiting/);
+  const guest = await vpnBrowser.newPage({ baseURL });
+  await guest.goto(host.url());
+  await guest.getByRole("button", { name: "Join call" }).click();
+  await expect(host.locator(".problem")).toHaveText(/VPN/, { timeout: 60_000 });
+  await expect(host.getByRole("status")).toHaveText(/Waiting/);
+  await vpnBrowser.close();
 });

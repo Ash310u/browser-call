@@ -111,7 +111,7 @@ examples/nextjs/
 
 ## Known limits
 
-- Without TURN, calls fail on networks that block direct connections.
+- Without TURN, calls fail on networks that block direct connections. VPN browser extensions often cause this, because they stop WebRTC going around the VPN.
 - People in a direct call can see each other's IP addresses.
 - Links are reusable until they expire, and a guest who already has the room password can reconnect to the lobby. The host still decides who is admitted.
 - Public relays have no uptime guarantee. `relayConfig` allows a private one.

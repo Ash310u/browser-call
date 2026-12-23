@@ -1,4 +1,4 @@
-import { openCamera, openMedia, stop } from "./media";
+import { cameraProblem, openCamera, openMedia, stop } from "./media";
 import { limitVideo, QUALITY, type QualityName } from "./quality";
 import type { RoomKey } from "./room-link";
 import { compare, read, type ConnectionStats, type Reading } from "./stats";
@@ -43,7 +43,7 @@ export type Call = {
 
 const PROBLEMS: Record<string, string> = {
   "peer-connect-failed":
-    "Someone tried to join, but one of your networks blocked the direct connection.",
+    "Someone tried to join, but the direct connection was blocked. If either of you uses a VPN, turn it off and join again.",
   "relay-failed": "Could not reach the service that connects callers. Check your internet.",
   "decrypt-failed": "Someone tried to join with a broken link.",
 };
@@ -99,7 +99,8 @@ export function createCall(options: CallOptions): Call {
 
   function onJoin(id: string) {
     const person: Person = { id, mic: null, camera: null, quality: "high", stats: null };
-    update({ status: "connected", people: [...state.people, person], problem: null });
+    update({ status: "connected", people: [...state.people, person] });
+    if (state.problem && Object.values(PROBLEMS).includes(state.problem)) update({ problem: null });
     if (mic) void send(mic, "mic", id);
     if (state.camera) void send(state.camera, "camera", id);
   }
@@ -147,7 +148,7 @@ export function createCall(options: CallOptions): Call {
       camera: media.camera,
       hasMic: mic !== null,
       micOn: mic !== null,
-      problem: mic ? null : "No microphone. Allow access in your browser, then reload this page.",
+      problem: media.problem,
     });
     transport = connect(options, {
       onJoin: (id) => ended() || onJoin(id),
@@ -195,8 +196,8 @@ export function createCall(options: CallOptions): Call {
         if (ended()) return stop(camera);
         update({ camera, problem: null });
         await Promise.all(state.people.map((person) => send(camera, "camera", person.id)));
-      } catch {
-        if (!ended()) update({ problem: "Could not open the camera. Check browser permissions." });
+      } catch (error) {
+        if (!ended()) update({ problem: cameraProblem(error) });
       } finally {
         cameraBusy = false;
       }
