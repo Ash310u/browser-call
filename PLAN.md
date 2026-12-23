@@ -6,17 +6,19 @@ Follows [ARCHITECTURE.md](ARCHITECTURE.md). Finish each step's check before star
 
 Proves the riskiest part. No email, backend or final design.
 
-- [ ] Set up the pnpm workspace, TypeScript, tsdown, Vitest, Playwright and the Next.js example.
-- [ ] `core/transport.ts`: the only file that imports Trystero.
-- [ ] Join a room from a link, with camera and microphone.
-- [ ] Mute, camera on/off and leave.
-- [ ] Set resolution, frame rate and data rate on one connection.
-- [ ] Show live resolution, data rate, lost audio, and direct or relayed.
-- [ ] Accept optional TURN settings.
+- [x] Set up the pnpm workspace, TypeScript, tsdown, Vitest, Playwright and the Next.js example.
+- [x] `core/transport.ts`: the only file that imports Trystero.
+- [x] Join a room from a link, with camera and microphone.
+- [x] Mute, camera on/off and leave.
+- [x] Set resolution, frame rate and data rate on one connection.
+- [x] Show live resolution, data rate, lost audio, and direct or relayed.
+- [x] Accept optional TURN settings. Not yet tried with a real TURN server.
 
 **Done when:** a 30-minute call is stable between two different networks, and changing the quality settings changes the measured video.
 
 **If per-connection quality control fails:** replace Trystero inside `transport.ts` before continuing.
+
+**Status:** built. Automated tests pass on one computer, using a local relay and the public relays, and confirm per-connection quality control. The 30-minute call between two networks is still to do.
 
 ## Step 2: Request, accept and join
 

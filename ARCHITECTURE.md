@@ -4,7 +4,7 @@ A library that adds browser video calls to an existing web app. It needs one rou
 
 Made for small sites: teachers, freelancers, portfolios and small businesses.
 
-Status: agreed design, nothing built yet. Build steps are in [PLAN.md](PLAN.md). The package name `browsercall` is a placeholder.
+Status: agreed design. Progress and build steps are in [PLAN.md](PLAN.md). The package name `browsercall` is a placeholder.
 
 ## Parts
 
