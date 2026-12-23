@@ -1,0 +1,13 @@
+{
+  "name": "browser-call",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "pnpm -r build",
+    "dev": "pnpm --filter browsercall build && pnpm -r --parallel dev",
+    "test": "pnpm --filter browsercall test",
+    "test:e2e": "pnpm --filter browsercall build && pnpm --filter example-nextjs test:e2e",
+    "typecheck": "pnpm --filter browsercall build && pnpm -r typecheck"
+  }
+}
