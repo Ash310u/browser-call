@@ -22,39 +22,46 @@ Proves the riskiest part. No email, backend or final design.
 
 ## Step 2: Request, accept and join
 
-- [ ] `server/tokens.ts`: sign and check accept and join tokens.
-- [ ] `server/email.ts`: SMTP sending, plus request, invite and decline emails.
-- [ ] `server/handler.ts`: `/request`, `/accept`, `/decline`, `/join`.
-- [ ] `<CallButton>` with the name and email form.
-- [ ] Accept page with Accept, Decline and Copy join link.
-- [ ] Lobby: the host admits each guest, and media goes only to admitted people.
-- [ ] Tests for expired, altered and swapped tokens.
+- [x] `server/tokens.ts`: sign and check accept and join tokens.
+- [x] `server/email.ts`: SMTP sending, plus request, invite and decline emails.
+- [x] `server/handler.ts`: `/request`, `/accept`, `/decline`, `/join`.
+- [x] `<CallButton>` with the name and email form.
+- [x] Accept page with Accept, Decline and Copy join link.
+- [x] Lobby: the host admits each guest, and media goes only to admitted people.
+- [x] Tests for expired, altered and swapped tokens.
 
 **Done when:** the full flow works with two real inboxes, and nobody receives media before being admitted.
 
+**Status:** built and tested with a local email server. Still to do: two real inboxes.
+
 ## Step 3: Usable package
 
-- [ ] `useCall()`, with `<CallRoom>` built on it.
-- [ ] Separate browser and server entries, so secrets cannot reach the browser bundle.
-- [ ] Settings, colours, logo and text options.
-- [ ] Optional `getUser`.
+- [x] `useCall()`, with `<CallRoom>` built on it.
+- [x] Separate browser and server entries, so secrets cannot reach the browser bundle.
+- [x] Settings, colours, logo and text options.
+- [x] Optional `getUser`.
 
 **Done when:** a fresh Next.js app can add calls in about 10 minutes, using the packed package.
 
+**Status:** built. The packed package installs and builds in a new Next.js app. Nobody else has timed the setup yet.
+
 ## Step 4: Full call features
 
-- [ ] Three or more people.
-- [ ] Camera places, with one reserved for the host.
-- [ ] Automatic quality by group size and connection.
-- [ ] Screen sharing and chat.
-- [ ] Reconnect, and the 2-minute wait for the host.
+- [x] Three or more people.
+- [x] Camera places, with one reserved for the host.
+- [x] Automatic quality by group size and connection.
+- [x] Screen sharing and chat.
+- [x] Reconnect, and the 2-minute wait for the host.
 
 **Done when:** a call survives switching from Wi-Fi to mobile data, and a sixth person can talk without a camera place.
+
+**Status:** built. Automated tests cut the connection and it returns, and a sixth person can talk. Still to do: a real switch from Wi-Fi to mobile data.
 
 ## Step 5: Real-device tests
 
 - [ ] Test 3, 4, 5 and about 10 people on laptops and phones.
-- [ ] Test Chrome, Firefox and Safari.
+- [x] Test Chrome and Firefox, automatically.
+- [ ] Test Safari on a Mac or iPhone.
 - [ ] Test a network that blocks direct calls, with TURN.
 - [ ] Set the final quality values and camera limits.
 
@@ -62,9 +69,9 @@ Proves the riskiest part. No email, backend or final design.
 
 ## Step 6: Spam protection and release
 
-- [ ] Trap field, optional Turnstile and email test command.
-- [ ] Setup guides: Gmail, own domain, TURN.
-- [ ] Security review.
+- [x] Trap field, optional Turnstile and email test command.
+- [x] Setup guides: Gmail, own domain, TURN. See [docs/guide.md](docs/guide.md).
+- [x] First security review. A second person should repeat it before release.
 - [ ] Choose the final name and licence, then publish to npm.
 
 **Done when:** someone else can install it and make a call without help.

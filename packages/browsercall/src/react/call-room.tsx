@@ -261,7 +261,9 @@ function InCall({ call, text }: Props) {
 }
 
 function PersonTile({ person, call, text }: Props & { person: Person }) {
-  const label = person.isHost ? fill(text.hostLabel, person.name) : person.name;
+  // Without a name set, the host is simply called "Host".
+  const named = person.isHost && person.name !== "Host";
+  const label = named ? fill(text.hostLabel, person.name) : person.name;
   return (
     <div className="bc-tile" data-person={person.name}>
       {person.camera ? <Video stream={person.camera} /> : <Initial name={person.name} />}

@@ -73,6 +73,9 @@ type HostRecord = {
 };
 type GuestRecord = { identity: Identity; name: string; credentials: Credentials };
 
+/** Stops one person from flooding the host's screen. */
+const MAX_WAITING = 20;
+
 /** Lets a page reload return to the same call. */
 function createStore<T>(storage: () => Storage, key: string) {
   return {
@@ -241,6 +244,7 @@ export function createSession({ endpoint, hash }: SessionOptions): Session {
         // Someone already admitted is only coming back after a reload.
         if (members.includes(id)) return admit(id);
         const others = state.waiting.filter((person) => person.id !== id);
+        if (others.length >= MAX_WAITING) return;
         update({ waiting: [...others, { id, name }] });
       },
       onLeave: (id) => update({ waiting: state.waiting.filter((person) => person.id !== id) }),

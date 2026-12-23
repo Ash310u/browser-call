@@ -46,12 +46,12 @@
 .bc-stage { display: grid; gap: 12px; }
 .bc-main { min-width: 0; }
 .bc-tiles { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
-.bc-tile, .bc-screen { position: relative; display: grid; place-items: center; overflow: hidden; margin: 0; aspect-ratio: 16 / 9; border-radius: var(--_radius); background: #17191c; color: #fff; }
+.bc-tile, .bc-screen { position: relative; display: grid; place-items: center; overflow: hidden; margin: 0; aspect-ratio: 16 / 9; border-radius: var(--_radius); background: #282c31; color: #fff; }
 .bc-tile video, .bc-screen video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .bc-screen { margin-bottom: 12px; }
 .bc-screen + .bc-tiles { grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); }
 .bc-mirrored { transform: scaleX(-1); }
-.bc-initial { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; background: #3a3f46; font-size: 30px; }
+.bc-initial { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; background: #4a5059; font-size: 30px; }
 .bc-name, .bc-notice { position: absolute; max-width: calc(100% - 16px); padding: 2px 8px; border-radius: 6px; background: rgb(0 0 0 / .65); font-size: 14px; overflow-wrap: anywhere; }
 .bc-name { left: 8px; bottom: 8px; }
 .bc-notice { top: 50%; left: 50%; transform: translate(-50%, -50%); }

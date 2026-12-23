@@ -1,4 +1,4 @@
-import { expect, test as base, type Browser, type BrowserContext, type Locator, type Page } from "@playwright/test";
+import { expect, test as base, type Browser, type BrowserContext, type BrowserContextOptions, type Locator, type Page } from "@playwright/test";
 import { MAILBOX } from "../playwright.config";
 
 export type Mail = { to: string; subject: string; text: string };
@@ -20,8 +20,12 @@ export const test = base.extend<{ cleanUp: void }>({
   ],
 });
 
-export async function open(browser: Browser, url: string): Promise<Page> {
-  const context = await browser.newContext();
+export async function open(
+  browser: Browser,
+  url: string,
+  options?: BrowserContextOptions,
+): Promise<Page> {
+  const context = await browser.newContext(options);
   contexts.push(context);
   const page = await context.newPage();
   // Remembers every connection, so a test can cut them like a lost network.

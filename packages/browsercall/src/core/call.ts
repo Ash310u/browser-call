@@ -3,6 +3,7 @@ import {
   cameraProblem,
   openCamera,
   openScreen,
+  silentMic,
   stop,
   type LocalMedia,
   type MediaProblem,
@@ -143,6 +144,8 @@ export async function startCall(options: CallOptions): Promise<Call> {
     micOn: media.mic !== null,
     problem: media.problem,
   };
+  const silence = media.mic ? null : silentMic();
+  const micToSend = media.mic ?? silence!.stream;
   let started = false;
   let ended = false;
   // A guest's camera is only sent once the host has given it a place.
@@ -308,7 +311,7 @@ export async function startCall(options: CallOptions): Promise<Call> {
     link.queue = link.queue.then(async () => {
       const current = () => !ended && links.get(userId) === link && !link.leaveTimer;
       const wanted: typeof link.sent = {
-        mic: media.mic ?? undefined,
+        mic: micToSend,
         camera: (cameraAllowed && state.camera) || undefined,
         screen: state.screen ?? undefined,
       };
@@ -471,7 +474,8 @@ export async function startCall(options: CallOptions): Promise<Call> {
     clearInterval(statsTimer);
     clearTimeout(hostTimer);
     for (const link of links.values()) clearTimeout(link.leaveTimer);
-    stop(media.mic);
+    stop(micToSend);
+    silence?.close();
     stop(state.camera);
     stop(state.screen);
     void transport.leave().catch(() => {});

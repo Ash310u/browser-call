@@ -45,6 +45,9 @@ async function open(options: RoomOptions) {
   );
 }
 
+/** Other browsers can send anything, so their values are checked. */
+const cleanName = (value: unknown) => (typeof value === "string" ? value.trim().slice(0, 80) : "");
+
 // ---------------------------------------------------------------- Waiting room
 
 export type LobbyAnswer = { admitted: true; password: string } | { admitted: false };
@@ -77,8 +80,7 @@ export async function openLobby(
 
   if (isHost) {
     knock.onMessage((data, { userId }) => {
-      const guest = typeof data?.name === "string" ? data.name.trim().slice(0, 80) : "";
-      events.onKnock?.(userId, guest || "Guest");
+      events.onKnock?.(userId, cleanName(data?.name) || "Guest");
     });
   } else {
     answer.onMessage((data, { userId }) => {
@@ -182,7 +184,11 @@ export async function openCall(options: RoomOptions, events: CallEvents): Promis
     addStream: (stream, kind, peerId) =>
       room.addStream(stream, { metadata: kind, target: peerId }),
     removeStream: (stream, peerId) => room.removeStream(stream, { target: peerId }),
-    profile: (userId) => (profiles.has(userId) ? profiles.get(userId) : null),
+    profile: (userId) => {
+      if (!profiles.has(userId)) return null;
+      const profile = profiles.get(userId);
+      return { name: cleanName(profile?.name), micOn: profile?.micOn === true };
+    },
     setProfile: (profile) => void profiles.set(profile).catch(ignore),
     members: () => members.get(),
     setMembers: (userIds) => void members.set(userIds).catch(ignore),

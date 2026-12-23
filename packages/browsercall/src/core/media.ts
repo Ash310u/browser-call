@@ -92,6 +92,18 @@ export async function openScreen(): Promise<MediaStream> {
   return stream;
 }
 
+/**
+ * A silent stand-in for a missing microphone.
+ *
+ * Both browsers start sending at the same moment, and Chrome rejects that if
+ * one starts with audio and the other with video. So everyone starts with audio.
+ */
+export function silentMic(): { stream: MediaStream; close: () => void } {
+  const context = new AudioContext();
+  const { stream } = context.createMediaStreamDestination();
+  return { stream, close: () => void context.close().catch(() => {}) };
+}
+
 export const canShareScreen = () =>
   typeof navigator !== "undefined" && !!navigator.mediaDevices?.getDisplayMedia;
 
